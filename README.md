@@ -144,6 +144,17 @@ An AUR-style `PKGBUILD` is included for packaging:
 makepkg -si
 ```
 
+## Build Notes
+
+This entire project was built in a single pair-programming session between a human and an AI. Some highlights from the process:
+
+- **The VNC detour** — We initially built a custom VNC viewer in Go (raw RFB protocol, pixel-level rendering with ebiten). It worked, but desktop resize was fundamentally broken — `SetDesktopSize` isn't widely supported by VNC servers. After wrestling with it, we ripped it all out and switched to xrdp + xfreerdp3, which gave us native dynamic resolution for free.
+- **Snapshot boot** — Cold-booting Alpine + Chromium takes ~30 seconds. We got it down to ~2 seconds by saving a QEMU VM state snapshot after the first boot and restoring it on subsequent runs. The tricky part was making sure the device topology (audio, serial, display) matched exactly between save and restore — any mismatch and QEMU refuses to load the state.
+- **The icon rabbit hole** — Getting the overkill icon to show in the taskbar instead of xfreerdp's default turned into a surprisingly deep yak-shave. `WM_CLASS` changes via xprop were straightforward, but the taskbar uses `_NET_WM_ICON`, not the `.desktop` file icon. xprop can't set array properties larger than 64 elements. We ended up embedding a pre-rendered PNG in the binary and setting the X11 property via cgo + libX11 directly.
+- **Serial console automation** — The base image build works by booting the Alpine ISO in QEMU and driving the entire installation through the serial console — sending commands, waiting for prompts, handling timeouts. It's fragile in the way all expect-style automation is, but it means zero manual intervention.
+
+The whole thing is ~1500 lines of Go with no frameworks, just stdlib + cgo for the X11 icon bit.
+
 ## Author
 
 - [Chen Gour-Arie](https://www.linkedin.com/in/chen-gour-arie/) (prompting)
