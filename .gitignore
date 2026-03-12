@@ -1,0 +1,5 @@
+overkill
+overkill-linux
+*.qcow2
+.claude/
+dist/

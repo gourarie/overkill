@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Overkill
+Comment=Ephemeral browser in a disposable VM
+Exec=overkill run
+Icon=overkill
+StartupWMClass=overkill
+Categories=Network;WebBrowser;
